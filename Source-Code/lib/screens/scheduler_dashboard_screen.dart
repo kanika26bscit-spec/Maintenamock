@@ -42,7 +42,8 @@ class _SchedulerDashboardScreenState extends State<SchedulerDashboardScreen> {
     final totalRequests = widget.tasks.length;
     final pendingTasks = widget.tasks
         .where((t) =>
-            t.status == TaskStatus.scheduled ||
+            t.status == TaskStatus.notStarted ||
+            t.status == TaskStatus.pending ||
             t.status == TaskStatus.inProgress)
         .length;
     final completedTasks =
@@ -233,8 +234,10 @@ class _DashboardChartsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = tasks.isEmpty ? 1 : tasks.length;
-    final scheduled =
-        tasks.where((t) => t.status == TaskStatus.scheduled).length;
+    final notStarted =
+        tasks.where((t) => t.status == TaskStatus.notStarted).length;
+    final pending =
+        tasks.where((t) => t.status == TaskStatus.pending).length;
     final inProgress =
         tasks.where((t) => t.status == TaskStatus.inProgress).length;
     final completed =
@@ -270,9 +273,14 @@ class _DashboardChartsRow extends StatelessWidget {
                 height: 14,
                 child: Row(
                   children: [
-                    if (scheduled > 0)
+                    if (notStarted > 0)
                       Expanded(
-                        flex: scheduled,
+                        flex: notStarted,
+                        child: Container(color: const Color(0xFF64748B)),
+                      ),
+                    if (pending > 0)
+                      Expanded(
+                        flex: pending,
                         child: Container(color: const Color(0xFF0EA5E9)),
                       ),
                     if (inProgress > 0)
@@ -299,7 +307,8 @@ class _DashboardChartsRow extends StatelessWidget {
               spacing: 16,
               runSpacing: 6,
               children: [
-                _LegendDot('Scheduled ($scheduled)', const Color(0xFF0EA5E9)),
+                _LegendDot('Not Started ($notStarted)', const Color(0xFF64748B)),
+                _LegendDot('Pending ($pending)', const Color(0xFF0EA5E9)),
                 _LegendDot('In Progress ($inProgress)', const Color(0xFFF59E0B)),
                 _LegendDot('Completed ($completed)', const Color(0xFF10B981)),
                 _LegendDot('Overdue ($overdue)', const Color(0xFFEF4444)),
@@ -590,7 +599,8 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (status) {
-      TaskStatus.scheduled => const Color(0xFF0EA5E9),
+      TaskStatus.notStarted => const Color(0xFF64748B),
+      TaskStatus.pending => const Color(0xFF0EA5E9),
       TaskStatus.inProgress => const Color(0xFFF59E0B),
       TaskStatus.completed => const Color(0xFF10B981),
       TaskStatus.overdue => const Color(0xFFEF4444),
@@ -616,7 +626,8 @@ class _StatusBadge extends StatelessWidget {
 
 String _statusLabel(TaskStatus status) {
   return switch (status) {
-    TaskStatus.scheduled => 'Scheduled',
+    TaskStatus.notStarted => 'Not Started',
+    TaskStatus.pending => 'Pending',
     TaskStatus.inProgress => 'In Progress',
     TaskStatus.completed => 'Completed',
     TaskStatus.overdue => 'Overdue',

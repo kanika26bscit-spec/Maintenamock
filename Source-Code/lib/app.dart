@@ -28,7 +28,7 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
       assetName: 'Rooftop Unit #3',
       category: 'HVAC',
       priority: TaskPriority.high,
-      status: TaskStatus.scheduled,
+      status: TaskStatus.pending,
       scheduledDate: DateTime.now().add(const Duration(days: 1)),
       assignedTo: 'Alex Rivera',
     ),
@@ -90,7 +90,7 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
       final index = _tasks.indexWhere((t) => t.id == task.id);
       if (index != -1) {
         final nextStatus = task.status == TaskStatus.completed
-            ? TaskStatus.scheduled
+            ? TaskStatus.pending
             : TaskStatus.completed;
         _tasks[index] = task.copyWith(status: nextStatus);
       }

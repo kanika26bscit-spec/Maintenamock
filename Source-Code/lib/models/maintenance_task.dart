@@ -1,6 +1,6 @@
 enum TaskPriority { low, medium, high, critical }
 
-enum TaskStatus { scheduled, inProgress, completed, overdue }
+enum TaskStatus { notStarted, pending, inProgress, completed, overdue }
 
 class MaintenanceTask {
   final String id;

@@ -8,7 +8,8 @@ class StatusBadge extends StatelessWidget {
 
   static String labelFor(TaskStatus status) {
     return switch (status) {
-      TaskStatus.scheduled => 'Scheduled',
+      TaskStatus.notStarted => 'Not Started',
+      TaskStatus.pending => 'Pending',
       TaskStatus.inProgress => 'In Progress',
       TaskStatus.completed => 'Completed',
       TaskStatus.overdue => 'Overdue',
@@ -18,7 +19,8 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (status) {
-      TaskStatus.scheduled => const Color(0xFF0EA5E9),
+      TaskStatus.notStarted => const Color(0xFF64748B),
+      TaskStatus.pending => const Color(0xFF0EA5E9),
       TaskStatus.inProgress => const Color(0xFFF59E0B),
       TaskStatus.completed => const Color(0xFF10B981),
       TaskStatus.overdue => const Color(0xFFEF4444),

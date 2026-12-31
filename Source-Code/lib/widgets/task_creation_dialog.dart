@@ -213,7 +213,7 @@ class _TaskCreationDialogState extends State<TaskCreationDialog> {
                 location: _locationCtrl.text.trim(),
                 category: _category,
                 priority: _priority,
-                status: widget.initialTask?.status ?? TaskStatus.scheduled,
+                status: widget.initialTask?.status ?? TaskStatus.notStarted,
                 startDate: _startDate,
                 scheduledDate: _deadline,
                 assignedTo: _memberCtrl.text.trim().isEmpty

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/maintenance_task.dart';
+import '../widgets/kpi_card.dart';
 
 class SchedulerDashboardScreen extends StatefulWidget {
   final List<MaintenanceTask> tasks;
@@ -95,69 +96,40 @@ class _SchedulerDashboardScreenState extends State<SchedulerDashboardScreen> {
                       mainAxisSpacing: 14,
                       childAspectRatio: isWide ? 2.1 : 1.75,
                       children: [
-                        _KpiCard(
-                          title: 'Total Requests',
+                        KpiCard(
+                          title: 'Total Maintenance Tasks',
                           value: '$totalRequests',
                           icon: Icons.assignment_outlined,
                           color: const Color(0xFF2563EB),
                         ),
-                        _KpiCard(
+                        KpiCard(
                           title: 'Pending Tasks',
                           value: '$pendingTasks',
                           icon: Icons.pending_actions_outlined,
                           color: const Color(0xFFF59E0B),
                         ),
-                        _KpiCard(
-                          title: 'Completed Tasks',
-                          value: '$completedTasks',
-                          icon: Icons.task_alt_outlined,
-                          color: const Color(0xFF10B981),
-                        ),
-                        _KpiCard(
+                        KpiCard(
                           title: 'Overdue Tasks',
                           value: '$overdueTasks',
                           icon: Icons.warning_amber_rounded,
                           color: const Color(0xFFEF4444),
                         ),
+                        KpiCard(
+                          title: 'Completed Tasks',
+                          value: '$completedTasks',
+                          icon: Icons.task_alt_outlined,
+                          color: const Color(0xFF10B981),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'Admin Overview — Completion Rate',
-                                  style: TextStyle(fontWeight: FontWeight.w600),
-                                ),
-                                Text(
-                                  '${(completionRate * 100).round()}%',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF10B981),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: LinearProgressIndicator(
-                                value: completionRate,
-                                minHeight: 8,
-                                backgroundColor: const Color(0xFFE2E8F0),
-                                color: const Color(0xFF10B981),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    _DashboardChartsRow(
+                      tasks: widget.tasks,
+                      completionRate: completionRate,
+                      isWide: isWide,
                     ),
+                    const SizedBox(height: 16),
+                    _UpcomingActivitiesCard(tasks: widget.tasks),
                     const SizedBox(height: 24),
                     Wrap(
                       spacing: 12,
@@ -334,57 +306,243 @@ class _SchedulerDashboardScreenState extends State<SchedulerDashboardScreen> {
   }
 }
 
-class _KpiCard extends StatelessWidget {
-  final String title;
-  final String value;
-  final IconData icon;
-  final Color color;
+class _DashboardChartsRow extends StatelessWidget {
+  final List<MaintenanceTask> tasks;
+  final double completionRate;
+  final bool isWide;
 
-  const _KpiCard({
-    required this.title,
-    required this.value,
-    required this.icon,
-    required this.color,
+  const _DashboardChartsRow({
+    required this.tasks,
+    required this.completionRate,
+    required this.isWide,
   });
 
   @override
   Widget build(BuildContext context) {
+    final total = tasks.isEmpty ? 1 : tasks.length;
+    final scheduled =
+        tasks.where((t) => t.status == TaskStatus.scheduled).length;
+    final inProgress =
+        tasks.where((t) => t.status == TaskStatus.inProgress).length;
+    final completed =
+        tasks.where((t) => t.status == TaskStatus.completed).length;
+    final overdue = tasks.where((t) => t.status == TaskStatus.overdue).length;
+
+    final statusCard = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Task Status Distribution',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  '${(completionRate * 100).round()}% Complete',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF10B981),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SizedBox(
+                height: 14,
+                child: Row(
+                  children: [
+                    if (scheduled > 0)
+                      Expanded(
+                        flex: scheduled,
+                        child: Container(color: const Color(0xFF0EA5E9)),
+                      ),
+                    if (inProgress > 0)
+                      Expanded(
+                        flex: inProgress,
+                        child: Container(color: const Color(0xFFF59E0B)),
+                      ),
+                    if (completed > 0)
+                      Expanded(
+                        flex: completed,
+                        child: Container(color: const Color(0xFF10B981)),
+                      ),
+                    if (overdue > 0)
+                      Expanded(
+                        flex: overdue,
+                        child: Container(color: const Color(0xFFEF4444)),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 16,
+              runSpacing: 6,
+              children: [
+                _LegendDot('Scheduled ($scheduled)', const Color(0xFF0EA5E9)),
+                _LegendDot('In Progress ($inProgress)', const Color(0xFFF59E0B)),
+                _LegendDot('Completed ($completed)', const Color(0xFF10B981)),
+                _LegendDot('Overdue ($overdue)', const Color(0xFFEF4444)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final priorityCard = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Priority Breakdown',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 12),
+            ...TaskPriority.values.map((p) {
+              final count = tasks.where((t) => t.priority == p).length;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 72,
+                      child: Text(
+                        p.name.toUpperCase(),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: count / total,
+                          minHeight: 8,
+                          color: _priorityColor(p),
+                          backgroundColor: const Color(0xFFE2E8F0),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text('$count', style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+
+    if (isWide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: statusCard),
+          const SizedBox(width: 14),
+          Expanded(child: priorityCard),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        statusCard,
+        const SizedBox(height: 12),
+        priorityCard,
+      ],
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final String label;
+  final Color color;
+
+  const _LegendDot(this.label, this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
+}
+
+class _UpcomingActivitiesCard extends StatelessWidget {
+  final List<MaintenanceTask> tasks;
+
+  const _UpcomingActivitiesCard({required this.tasks});
+
+  @override
+  Widget build(BuildContext context) {
+    final upcoming = tasks
+        .where((t) => t.status != TaskStatus.completed)
+        .toList()
+      ..sort((a, b) => a.scheduledDate.compareTo(b.scheduledDate));
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: color, size: 24),
+            const Text(
+              'Upcoming Maintenance Activities',
+              style: TextStyle(fontWeight: FontWeight.w600),
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+            const SizedBox(height: 12),
+            if (upcoming.isEmpty)
+              const Text('No upcoming maintenance activities.')
+            else
+              ...upcoming.take(3).map((t) {
+                final d = t.scheduledDate;
+                final dateStr =
+                    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.event_note_outlined,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${t.title} · ${t.assetName}',
+                          overflow: TextOverflow.ellipsis,
                         ),
-                    overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        dateStr,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                );
+              }),
           ],
         ),
       ),

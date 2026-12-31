@@ -3,6 +3,7 @@ import 'core/app_config.dart';
 import 'models/maintenance_category.dart';
 import 'models/maintenance_task.dart';
 import 'models/milestone.dart';
+import 'models/timeline_event.dart';
 import 'routes/app_routes.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/categories_screen.dart';
@@ -10,6 +11,7 @@ import 'screens/milestones_screen.dart';
 import 'screens/scheduler_dashboard_screen.dart';
 import 'screens/task_management_screen.dart';
 import 'screens/team_assignment_screen.dart';
+import 'screens/timeline_screen.dart';
 import 'theme/app_theme.dart';
 
 class MaintenanceSchedulerApp extends StatefulWidget {
@@ -67,9 +69,58 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
     ),
   ];
 
+  final List<TimelineEvent> _timeline = [
+    TimelineEvent(
+      id: 'e1',
+      title: 'Fire Sprinkler Pressure Check',
+      description: 'Completed by Chris Morgan at Building East Wing',
+      timestamp: DateTime.now().subtract(const Duration(hours: 3)),
+      type: TimelineEventType.completed,
+    ),
+    TimelineEvent(
+      id: 'e2',
+      title: 'Q1 Preventive HVAC & Electrical Audit',
+      description: 'Milestone progress updated to 65% by Alex Rivera',
+      timestamp: DateTime.now().subtract(const Duration(hours: 6)),
+      type: TimelineEventType.progressUpdate,
+    ),
+    TimelineEvent(
+      id: 'e3',
+      title: 'Generator Load Bank Test',
+      description: 'Assigned to Jordan Lee',
+      timestamp: DateTime.now().subtract(const Duration(days: 1)),
+      type: TimelineEventType.assigned,
+    ),
+    TimelineEvent(
+      id: 'e4',
+      title: 'HVAC Filter Replacement & Coil Inspection',
+      description: 'Task created for Rooftop Unit #3',
+      timestamp: DateTime.now().subtract(const Duration(days: 2)),
+      type: TimelineEventType.taskCreated,
+    ),
+  ];
+
+  void _recordEvent(String title, String description, TimelineEventType type) {
+    _timeline.insert(
+      0,
+      TimelineEvent(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        title: title,
+        description: description,
+        timestamp: DateTime.now(),
+        type: type,
+      ),
+    );
+  }
+
   void _addTask(MaintenanceTask task) {
     setState(() {
       _tasks.insert(0, task);
+      _recordEvent(
+        task.title,
+        'Created for ${task.location} · Assigned to ${task.assignedTo}',
+        TimelineEventType.taskCreated,
+      );
     });
   }
 
@@ -231,6 +282,7 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                 onAddMilestone: _addMilestone,
                 onUpdateProgress: _updateMilestoneProgress,
               ),
+              TimelineScreen(events: _timeline),
             ],
           );
 
@@ -413,6 +465,7 @@ class _CommunitySidebar extends StatelessWidget {
       (Icons.settings_outlined, Icons.settings, 'Team'),
       (Icons.event_note_outlined, Icons.event_note, 'Calendar'),
       (Icons.flag_outlined, Icons.flag, 'Milestones'),
+      (Icons.timeline_outlined, Icons.timeline, 'Timeline'),
     ];
 
     return Container(
@@ -590,6 +643,7 @@ class _TopNavBar extends StatelessWidget {
       'Team',
       'Calendar',
       'Milestones',
+      'Timeline',
     ];
     return Container(
       height: 60,

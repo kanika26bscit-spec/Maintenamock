@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'core/app_config.dart';
+import 'models/community_member.dart';
 import 'models/maintenance_category.dart';
 import 'models/maintenance_task.dart';
 import 'models/milestone.dart';
@@ -7,6 +8,7 @@ import 'models/timeline_event.dart';
 import 'routes/app_routes.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/categories_screen.dart';
+import 'screens/members_screen.dart';
 import 'screens/milestones_screen.dart';
 import 'screens/scheduler_dashboard_screen.dart';
 import 'screens/task_management_screen.dart';
@@ -157,6 +159,56 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
     });
   }
 
+  final List<CommunityMember> _communityMembers = [
+    const CommunityMember(
+      id: 'mem1',
+      name: 'Alex Rivera',
+      role: 'HVAC Technician',
+      email: 'alex.rivera@oakridge.org',
+      phone: '555-0101',
+      unitOrZone: 'North Wing',
+    ),
+    const CommunityMember(
+      id: 'mem2',
+      name: 'Jordan Lee',
+      role: 'Electrical Lead',
+      email: 'jordan.lee@oakridge.org',
+      phone: '555-0102',
+      unitOrZone: 'Power & Backup',
+    ),
+    const CommunityMember(
+      id: 'mem3',
+      name: 'Samira Patel',
+      role: 'Grounds & Mechanical',
+      email: 'samira.patel@oakridge.org',
+      phone: '555-0103',
+      unitOrZone: 'Courtyard & Line A',
+    ),
+    const CommunityMember(
+      id: 'mem4',
+      name: 'Chris Morgan',
+      role: 'Safety Inspector',
+      email: 'chris.morgan@oakridge.org',
+      phone: '555-0104',
+      unitOrZone: 'East Wing',
+    ),
+  ];
+
+  void _addMember(CommunityMember member) {
+    setState(() => _communityMembers.add(member));
+  }
+
+  void _updateMember(CommunityMember updated) {
+    setState(() {
+      final idx = _communityMembers.indexWhere((m) => m.id == updated.id);
+      if (idx != -1) _communityMembers[idx] = updated;
+    });
+  }
+
+  void _removeMember(String id) {
+    setState(() => _communityMembers.removeWhere((m) => m.id == id));
+  }
+
   final List<String> _members = const [
     'Alex Rivera',
     'Jordan Lee',
@@ -283,6 +335,13 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                 onUpdateProgress: _updateMilestoneProgress,
               ),
               TimelineScreen(events: _timeline),
+              MembersScreen(
+                members: _communityMembers,
+                tasks: _tasks,
+                onAddMember: _addMember,
+                onUpdateMember: _updateMember,
+                onRemoveMember: _removeMember,
+              ),
             ],
           );
 
@@ -370,6 +429,56 @@ class _CommunitySidebar extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
   });
+
+  final List<CommunityMember> _communityMembers = [
+    const CommunityMember(
+      id: 'mem1',
+      name: 'Alex Rivera',
+      role: 'HVAC Technician',
+      email: 'alex.rivera@oakridge.org',
+      phone: '555-0101',
+      unitOrZone: 'North Wing',
+    ),
+    const CommunityMember(
+      id: 'mem2',
+      name: 'Jordan Lee',
+      role: 'Electrical Lead',
+      email: 'jordan.lee@oakridge.org',
+      phone: '555-0102',
+      unitOrZone: 'Power & Backup',
+    ),
+    const CommunityMember(
+      id: 'mem3',
+      name: 'Samira Patel',
+      role: 'Grounds & Mechanical',
+      email: 'samira.patel@oakridge.org',
+      phone: '555-0103',
+      unitOrZone: 'Courtyard & Line A',
+    ),
+    const CommunityMember(
+      id: 'mem4',
+      name: 'Chris Morgan',
+      role: 'Safety Inspector',
+      email: 'chris.morgan@oakridge.org',
+      phone: '555-0104',
+      unitOrZone: 'East Wing',
+    ),
+  ];
+
+  void _addMember(CommunityMember member) {
+    setState(() => _communityMembers.add(member));
+  }
+
+  void _updateMember(CommunityMember updated) {
+    setState(() {
+      final idx = _communityMembers.indexWhere((m) => m.id == updated.id);
+      if (idx != -1) _communityMembers[idx] = updated;
+    });
+  }
+
+  void _removeMember(String id) {
+    setState(() => _communityMembers.removeWhere((m) => m.id == id));
+  }
 
   final List<String> _members = const [
     'Alex Rivera',
@@ -466,6 +575,7 @@ class _CommunitySidebar extends StatelessWidget {
       (Icons.event_note_outlined, Icons.event_note, 'Calendar'),
       (Icons.flag_outlined, Icons.flag, 'Milestones'),
       (Icons.timeline_outlined, Icons.timeline, 'Timeline'),
+      (Icons.people_outline, Icons.people, 'Members'),
     ];
 
     return Container(
@@ -552,6 +662,56 @@ class _TopNavBar extends StatelessWidget {
   final int selectedIndex;
 
   const _TopNavBar({required this.selectedIndex});
+
+  final List<CommunityMember> _communityMembers = [
+    const CommunityMember(
+      id: 'mem1',
+      name: 'Alex Rivera',
+      role: 'HVAC Technician',
+      email: 'alex.rivera@oakridge.org',
+      phone: '555-0101',
+      unitOrZone: 'North Wing',
+    ),
+    const CommunityMember(
+      id: 'mem2',
+      name: 'Jordan Lee',
+      role: 'Electrical Lead',
+      email: 'jordan.lee@oakridge.org',
+      phone: '555-0102',
+      unitOrZone: 'Power & Backup',
+    ),
+    const CommunityMember(
+      id: 'mem3',
+      name: 'Samira Patel',
+      role: 'Grounds & Mechanical',
+      email: 'samira.patel@oakridge.org',
+      phone: '555-0103',
+      unitOrZone: 'Courtyard & Line A',
+    ),
+    const CommunityMember(
+      id: 'mem4',
+      name: 'Chris Morgan',
+      role: 'Safety Inspector',
+      email: 'chris.morgan@oakridge.org',
+      phone: '555-0104',
+      unitOrZone: 'East Wing',
+    ),
+  ];
+
+  void _addMember(CommunityMember member) {
+    setState(() => _communityMembers.add(member));
+  }
+
+  void _updateMember(CommunityMember updated) {
+    setState(() {
+      final idx = _communityMembers.indexWhere((m) => m.id == updated.id);
+      if (idx != -1) _communityMembers[idx] = updated;
+    });
+  }
+
+  void _removeMember(String id) {
+    setState(() => _communityMembers.removeWhere((m) => m.id == id));
+  }
 
   final List<String> _members = const [
     'Alex Rivera',
@@ -644,6 +804,7 @@ class _TopNavBar extends StatelessWidget {
       'Calendar',
       'Milestones',
       'Timeline',
+      'Members',
     ];
     return Container(
       height: 60,
@@ -680,6 +841,56 @@ class _TopNavBar extends StatelessWidget {
 
 class _AppFooter extends StatelessWidget {
   const _AppFooter();
+
+  final List<CommunityMember> _communityMembers = [
+    const CommunityMember(
+      id: 'mem1',
+      name: 'Alex Rivera',
+      role: 'HVAC Technician',
+      email: 'alex.rivera@oakridge.org',
+      phone: '555-0101',
+      unitOrZone: 'North Wing',
+    ),
+    const CommunityMember(
+      id: 'mem2',
+      name: 'Jordan Lee',
+      role: 'Electrical Lead',
+      email: 'jordan.lee@oakridge.org',
+      phone: '555-0102',
+      unitOrZone: 'Power & Backup',
+    ),
+    const CommunityMember(
+      id: 'mem3',
+      name: 'Samira Patel',
+      role: 'Grounds & Mechanical',
+      email: 'samira.patel@oakridge.org',
+      phone: '555-0103',
+      unitOrZone: 'Courtyard & Line A',
+    ),
+    const CommunityMember(
+      id: 'mem4',
+      name: 'Chris Morgan',
+      role: 'Safety Inspector',
+      email: 'chris.morgan@oakridge.org',
+      phone: '555-0104',
+      unitOrZone: 'East Wing',
+    ),
+  ];
+
+  void _addMember(CommunityMember member) {
+    setState(() => _communityMembers.add(member));
+  }
+
+  void _updateMember(CommunityMember updated) {
+    setState(() {
+      final idx = _communityMembers.indexWhere((m) => m.id == updated.id);
+      if (idx != -1) _communityMembers[idx] = updated;
+    });
+  }
+
+  void _removeMember(String id) {
+    setState(() => _communityMembers.removeWhere((m) => m.id == id));
+  }
 
   final List<String> _members = const [
     'Alex Rivera',
@@ -801,6 +1012,56 @@ class _PlaceholderView extends StatelessWidget {
     required this.subtitle,
     required this.icon,
   });
+
+  final List<CommunityMember> _communityMembers = [
+    const CommunityMember(
+      id: 'mem1',
+      name: 'Alex Rivera',
+      role: 'HVAC Technician',
+      email: 'alex.rivera@oakridge.org',
+      phone: '555-0101',
+      unitOrZone: 'North Wing',
+    ),
+    const CommunityMember(
+      id: 'mem2',
+      name: 'Jordan Lee',
+      role: 'Electrical Lead',
+      email: 'jordan.lee@oakridge.org',
+      phone: '555-0102',
+      unitOrZone: 'Power & Backup',
+    ),
+    const CommunityMember(
+      id: 'mem3',
+      name: 'Samira Patel',
+      role: 'Grounds & Mechanical',
+      email: 'samira.patel@oakridge.org',
+      phone: '555-0103',
+      unitOrZone: 'Courtyard & Line A',
+    ),
+    const CommunityMember(
+      id: 'mem4',
+      name: 'Chris Morgan',
+      role: 'Safety Inspector',
+      email: 'chris.morgan@oakridge.org',
+      phone: '555-0104',
+      unitOrZone: 'East Wing',
+    ),
+  ];
+
+  void _addMember(CommunityMember member) {
+    setState(() => _communityMembers.add(member));
+  }
+
+  void _updateMember(CommunityMember updated) {
+    setState(() {
+      final idx = _communityMembers.indexWhere((m) => m.id == updated.id);
+      if (idx != -1) _communityMembers[idx] = updated;
+    });
+  }
+
+  void _removeMember(String id) {
+    setState(() => _communityMembers.removeWhere((m) => m.id == id));
+  }
 
   final List<String> _members = const [
     'Alex Rivera',

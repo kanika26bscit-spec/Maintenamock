@@ -196,6 +196,11 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
             : TaskStatus.completed;
         _tasks[index] = task.copyWith(status: nextStatus);
         if (nextStatus == TaskStatus.completed) {
+          _recordEvent(
+            task.title,
+            'Completed by ${task.assignedTo}',
+            TimelineEventType.completed,
+          );
           final nextTask = task.generateNextOccurrence();
           if (nextTask != null) {
             _tasks.insert(0, nextTask);
@@ -203,6 +208,7 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
         }
       }
     });
+    _db.saveTasks(_tasks);
   }
 
   final List<AppNotification> _notifications = [
@@ -368,8 +374,14 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
       final idx = _tasks.indexWhere((t) => t.id == taskId);
       if (idx != -1) {
         _tasks[idx] = _tasks[idx].copyWith(assignedTo: member);
+        _recordEvent(
+          _tasks[idx].title,
+          'Assigned to $member',
+          TimelineEventType.assigned,
+        );
       }
     });
+    _db.saveTasks(_tasks);
   }
 
   void _addCategory(String name) {
@@ -741,8 +753,14 @@ class _CommunitySidebar extends StatelessWidget {
       final idx = _tasks.indexWhere((t) => t.id == taskId);
       if (idx != -1) {
         _tasks[idx] = _tasks[idx].copyWith(assignedTo: member);
+        _recordEvent(
+          _tasks[idx].title,
+          'Assigned to $member',
+          TimelineEventType.assigned,
+        );
       }
     });
+    _db.saveTasks(_tasks);
   }
 
   void _addCategory(String name) {
@@ -1056,8 +1074,14 @@ class _TopNavBar extends StatelessWidget {
       final idx = _tasks.indexWhere((t) => t.id == taskId);
       if (idx != -1) {
         _tasks[idx] = _tasks[idx].copyWith(assignedTo: member);
+        _recordEvent(
+          _tasks[idx].title,
+          'Assigned to $member',
+          TimelineEventType.assigned,
+        );
       }
     });
+    _db.saveTasks(_tasks);
   }
 
   void _addCategory(String name) {
@@ -1320,8 +1344,14 @@ class _AppFooter extends StatelessWidget {
       final idx = _tasks.indexWhere((t) => t.id == taskId);
       if (idx != -1) {
         _tasks[idx] = _tasks[idx].copyWith(assignedTo: member);
+        _recordEvent(
+          _tasks[idx].title,
+          'Assigned to $member',
+          TimelineEventType.assigned,
+        );
       }
     });
+    _db.saveTasks(_tasks);
   }
 
   void _addCategory(String name) {
@@ -1561,8 +1591,14 @@ class _PlaceholderView extends StatelessWidget {
       final idx = _tasks.indexWhere((t) => t.id == taskId);
       if (idx != -1) {
         _tasks[idx] = _tasks[idx].copyWith(assignedTo: member);
+        _recordEvent(
+          _tasks[idx].title,
+          'Assigned to $member',
+          TimelineEventType.assigned,
+        );
       }
     });
+    _db.saveTasks(_tasks);
   }
 
   void _addCategory(String name) {

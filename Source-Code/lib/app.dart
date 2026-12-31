@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'core/app_config.dart';
+import 'models/app_notification.dart';
 import 'models/community_member.dart';
 import 'models/maintenance_category.dart';
 import 'models/maintenance_message.dart';
@@ -20,6 +21,7 @@ import 'screens/team_assignment_screen.dart';
 import 'screens/timeline_screen.dart';
 import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/notifications_sheet.dart';
 
 class MaintenanceSchedulerApp extends StatefulWidget {
   const MaintenanceSchedulerApp({super.key});
@@ -184,6 +186,41 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
         }
       }
     });
+  }
+
+  final List<AppNotification> _notifications = [
+    AppNotification(
+      id: 'n1',
+      title: 'Overdue Task Alert',
+      body: 'Conveyor Belt Tension Calibration is past its deadline.',
+      type: NotificationType.overdue,
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+    ),
+    AppNotification(
+      id: 'n2',
+      title: 'Upcoming Deadline',
+      body: 'HVAC Filter Replacement & Coil Inspection is due tomorrow.',
+      type: NotificationType.deadline,
+      timestamp: DateTime.now().subtract(const Duration(hours: 3)),
+    ),
+  ];
+
+  void _markAllNotificationsRead() {
+    setState(() {
+      for (var i = 0; i < _notifications.length; i++) {
+        _notifications[i] = _notifications[i].copyWith(isRead: true);
+      }
+    });
+  }
+
+  void _showNotifications(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => NotificationsSheet(
+        notifications: _notifications,
+        onMarkAllRead: _markAllNotificationsRead,
+      ),
+    );
   }
 
   final List<MaintenanceMessage> _messages = [
@@ -450,6 +487,10 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                         _TopNavBar(
                           selectedIndex: _selectedIndex,
                           user: _currentUser!,
+                          unreadCount:
+                              _notifications.where((n) => !n.isRead).length,
+                          onOpenNotifications: () =>
+                              _showNotifications(context),
                           onLogout: _logout,
                         ),
                       Expanded(child: mainContent),
@@ -513,6 +554,41 @@ class _CommunitySidebar extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
   });
+
+  final List<AppNotification> _notifications = [
+    AppNotification(
+      id: 'n1',
+      title: 'Overdue Task Alert',
+      body: 'Conveyor Belt Tension Calibration is past its deadline.',
+      type: NotificationType.overdue,
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+    ),
+    AppNotification(
+      id: 'n2',
+      title: 'Upcoming Deadline',
+      body: 'HVAC Filter Replacement & Coil Inspection is due tomorrow.',
+      type: NotificationType.deadline,
+      timestamp: DateTime.now().subtract(const Duration(hours: 3)),
+    ),
+  ];
+
+  void _markAllNotificationsRead() {
+    setState(() {
+      for (var i = 0; i < _notifications.length; i++) {
+        _notifications[i] = _notifications[i].copyWith(isRead: true);
+      }
+    });
+  }
+
+  void _showNotifications(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => NotificationsSheet(
+        notifications: _notifications,
+        onMarkAllRead: _markAllNotificationsRead,
+      ),
+    );
+  }
 
   final List<MaintenanceMessage> _messages = [
     MaintenanceMessage(
@@ -781,13 +857,52 @@ class _CommunitySidebar extends StatelessWidget {
 class _TopNavBar extends StatelessWidget {
   final int selectedIndex;
   final AppUser user;
+  final int unreadCount;
+  final VoidCallback onOpenNotifications;
   final VoidCallback onLogout;
 
   const _TopNavBar({
     required this.selectedIndex,
     required this.user,
+    required this.unreadCount,
+    required this.onOpenNotifications,
     required this.onLogout,
   });
+
+  final List<AppNotification> _notifications = [
+    AppNotification(
+      id: 'n1',
+      title: 'Overdue Task Alert',
+      body: 'Conveyor Belt Tension Calibration is past its deadline.',
+      type: NotificationType.overdue,
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+    ),
+    AppNotification(
+      id: 'n2',
+      title: 'Upcoming Deadline',
+      body: 'HVAC Filter Replacement & Coil Inspection is due tomorrow.',
+      type: NotificationType.deadline,
+      timestamp: DateTime.now().subtract(const Duration(hours: 3)),
+    ),
+  ];
+
+  void _markAllNotificationsRead() {
+    setState(() {
+      for (var i = 0; i < _notifications.length; i++) {
+        _notifications[i] = _notifications[i].copyWith(isRead: true);
+      }
+    });
+  }
+
+  void _showNotifications(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => NotificationsSheet(
+        notifications: _notifications,
+        onMarkAllRead: _markAllNotificationsRead,
+      ),
+    );
+  }
 
   final List<MaintenanceMessage> _messages = [
     MaintenanceMessage(
@@ -990,7 +1105,17 @@ class _TopNavBar extends StatelessWidget {
             label: Text(user.role.name.toUpperCase()),
             visualDensity: VisualDensity.compact,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
+          Badge(
+            isLabelVisible: unreadCount > 0,
+            label: Text('$unreadCount'),
+            child: IconButton(
+              onPressed: onOpenNotifications,
+              icon: const Icon(Icons.notifications_outlined),
+              tooltip: 'Notifications',
+            ),
+          ),
+          const SizedBox(width: 8),
           Text(user.name, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(width: 8),
           IconButton(
@@ -1006,6 +1131,41 @@ class _TopNavBar extends StatelessWidget {
 
 class _AppFooter extends StatelessWidget {
   const _AppFooter();
+
+  final List<AppNotification> _notifications = [
+    AppNotification(
+      id: 'n1',
+      title: 'Overdue Task Alert',
+      body: 'Conveyor Belt Tension Calibration is past its deadline.',
+      type: NotificationType.overdue,
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+    ),
+    AppNotification(
+      id: 'n2',
+      title: 'Upcoming Deadline',
+      body: 'HVAC Filter Replacement & Coil Inspection is due tomorrow.',
+      type: NotificationType.deadline,
+      timestamp: DateTime.now().subtract(const Duration(hours: 3)),
+    ),
+  ];
+
+  void _markAllNotificationsRead() {
+    setState(() {
+      for (var i = 0; i < _notifications.length; i++) {
+        _notifications[i] = _notifications[i].copyWith(isRead: true);
+      }
+    });
+  }
+
+  void _showNotifications(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => NotificationsSheet(
+        notifications: _notifications,
+        onMarkAllRead: _markAllNotificationsRead,
+      ),
+    );
+  }
 
   final List<MaintenanceMessage> _messages = [
     MaintenanceMessage(
@@ -1212,6 +1372,41 @@ class _PlaceholderView extends StatelessWidget {
     required this.subtitle,
     required this.icon,
   });
+
+  final List<AppNotification> _notifications = [
+    AppNotification(
+      id: 'n1',
+      title: 'Overdue Task Alert',
+      body: 'Conveyor Belt Tension Calibration is past its deadline.',
+      type: NotificationType.overdue,
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+    ),
+    AppNotification(
+      id: 'n2',
+      title: 'Upcoming Deadline',
+      body: 'HVAC Filter Replacement & Coil Inspection is due tomorrow.',
+      type: NotificationType.deadline,
+      timestamp: DateTime.now().subtract(const Duration(hours: 3)),
+    ),
+  ];
+
+  void _markAllNotificationsRead() {
+    setState(() {
+      for (var i = 0; i < _notifications.length; i++) {
+        _notifications[i] = _notifications[i].copyWith(isRead: true);
+      }
+    });
+  }
+
+  void _showNotifications(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => NotificationsSheet(
+        notifications: _notifications,
+        onMarkAllRead: _markAllNotificationsRead,
+      ),
+    );
+  }
 
   final List<MaintenanceMessage> _messages = [
     MaintenanceMessage(

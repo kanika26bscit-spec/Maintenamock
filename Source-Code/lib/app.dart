@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'core/app_config.dart';
 import 'models/maintenance_category.dart';
 import 'models/maintenance_task.dart';
+import 'models/milestone.dart';
 import 'routes/app_routes.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/categories_screen.dart';
+import 'screens/milestones_screen.dart';
 import 'screens/scheduler_dashboard_screen.dart';
 import 'screens/task_management_screen.dart';
 import 'screens/team_assignment_screen.dart';
@@ -112,6 +114,36 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
     'Taylor Chen',
   ];
 
+  final List<Milestone> _milestones = [
+    Milestone(
+      id: 'm1',
+      title: 'Q1 Preventive HVAC & Electrical Audit',
+      targetDate: DateTime.now().add(const Duration(days: 10)),
+      assignedTo: 'Alex Rivera',
+      progress: 0.65,
+    ),
+    Milestone(
+      id: 'm2',
+      title: 'Community Garden & Grounds Refresh',
+      targetDate: DateTime.now().add(const Duration(days: 25)),
+      assignedTo: 'Samira Patel',
+      progress: 0.30,
+    ),
+  ];
+
+  void _addMilestone(Milestone milestone) {
+    setState(() => _milestones.insert(0, milestone));
+  }
+
+  void _updateMilestoneProgress(String id, double progress) {
+    setState(() {
+      final idx = _milestones.indexWhere((m) => m.id == id);
+      if (idx != -1) {
+        _milestones[idx] = _milestones[idx].copyWith(progress: progress);
+      }
+    });
+  }
+
   void _assignTask(String taskId, String member) {
     setState(() {
       final idx = _tasks.indexWhere((t) => t.id == taskId);
@@ -193,6 +225,12 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                 onAssignTask: _assignTask,
               ),
               CalendarScreen(tasks: _tasks),
+              MilestonesScreen(
+                milestones: _milestones,
+                members: _members,
+                onAddMilestone: _addMilestone,
+                onUpdateProgress: _updateMilestoneProgress,
+              ),
             ],
           );
 
@@ -258,6 +296,11 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                         selectedIcon: Icon(Icons.event_note),
                         label: 'Calendar',
                       ),
+                      NavigationDestination(
+                        icon: Icon(Icons.flag_outlined),
+                        selectedIcon: Icon(Icons.flag),
+                        label: 'Milestones',
+                      ),
                     ],
                   ),
           );
@@ -283,6 +326,36 @@ class _CommunitySidebar extends StatelessWidget {
     'Chris Morgan',
     'Taylor Chen',
   ];
+
+  final List<Milestone> _milestones = [
+    Milestone(
+      id: 'm1',
+      title: 'Q1 Preventive HVAC & Electrical Audit',
+      targetDate: DateTime.now().add(const Duration(days: 10)),
+      assignedTo: 'Alex Rivera',
+      progress: 0.65,
+    ),
+    Milestone(
+      id: 'm2',
+      title: 'Community Garden & Grounds Refresh',
+      targetDate: DateTime.now().add(const Duration(days: 25)),
+      assignedTo: 'Samira Patel',
+      progress: 0.30,
+    ),
+  ];
+
+  void _addMilestone(Milestone milestone) {
+    setState(() => _milestones.insert(0, milestone));
+  }
+
+  void _updateMilestoneProgress(String id, double progress) {
+    setState(() {
+      final idx = _milestones.indexWhere((m) => m.id == id);
+      if (idx != -1) {
+        _milestones[idx] = _milestones[idx].copyWith(progress: progress);
+      }
+    });
+  }
 
   void _assignTask(String taskId, String member) {
     setState(() {
@@ -339,6 +412,7 @@ class _CommunitySidebar extends StatelessWidget {
       ),
       (Icons.settings_outlined, Icons.settings, 'Team'),
       (Icons.event_note_outlined, Icons.event_note, 'Calendar'),
+      (Icons.flag_outlined, Icons.flag, 'Milestones'),
     ];
 
     return Container(
@@ -434,6 +508,36 @@ class _TopNavBar extends StatelessWidget {
     'Taylor Chen',
   ];
 
+  final List<Milestone> _milestones = [
+    Milestone(
+      id: 'm1',
+      title: 'Q1 Preventive HVAC & Electrical Audit',
+      targetDate: DateTime.now().add(const Duration(days: 10)),
+      assignedTo: 'Alex Rivera',
+      progress: 0.65,
+    ),
+    Milestone(
+      id: 'm2',
+      title: 'Community Garden & Grounds Refresh',
+      targetDate: DateTime.now().add(const Duration(days: 25)),
+      assignedTo: 'Samira Patel',
+      progress: 0.30,
+    ),
+  ];
+
+  void _addMilestone(Milestone milestone) {
+    setState(() => _milestones.insert(0, milestone));
+  }
+
+  void _updateMilestoneProgress(String id, double progress) {
+    setState(() {
+      final idx = _milestones.indexWhere((m) => m.id == id);
+      if (idx != -1) {
+        _milestones[idx] = _milestones[idx].copyWith(progress: progress);
+      }
+    });
+  }
+
   void _assignTask(String taskId, String member) {
     setState(() {
       final idx = _tasks.indexWhere((t) => t.id == taskId);
@@ -479,7 +583,14 @@ class _TopNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const titles = ['Dashboard', 'Schedule', 'Assets', 'Team', 'Calendar'];
+    const titles = [
+      'Dashboard',
+      'Schedule',
+      'Assets',
+      'Team',
+      'Calendar',
+      'Milestones',
+    ];
     return Container(
       height: 60,
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -523,6 +634,36 @@ class _AppFooter extends StatelessWidget {
     'Chris Morgan',
     'Taylor Chen',
   ];
+
+  final List<Milestone> _milestones = [
+    Milestone(
+      id: 'm1',
+      title: 'Q1 Preventive HVAC & Electrical Audit',
+      targetDate: DateTime.now().add(const Duration(days: 10)),
+      assignedTo: 'Alex Rivera',
+      progress: 0.65,
+    ),
+    Milestone(
+      id: 'm2',
+      title: 'Community Garden & Grounds Refresh',
+      targetDate: DateTime.now().add(const Duration(days: 25)),
+      assignedTo: 'Samira Patel',
+      progress: 0.30,
+    ),
+  ];
+
+  void _addMilestone(Milestone milestone) {
+    setState(() => _milestones.insert(0, milestone));
+  }
+
+  void _updateMilestoneProgress(String id, double progress) {
+    setState(() {
+      final idx = _milestones.indexWhere((m) => m.id == id);
+      if (idx != -1) {
+        _milestones[idx] = _milestones[idx].copyWith(progress: progress);
+      }
+    });
+  }
 
   void _assignTask(String taskId, String member) {
     setState(() {
@@ -614,6 +755,36 @@ class _PlaceholderView extends StatelessWidget {
     'Chris Morgan',
     'Taylor Chen',
   ];
+
+  final List<Milestone> _milestones = [
+    Milestone(
+      id: 'm1',
+      title: 'Q1 Preventive HVAC & Electrical Audit',
+      targetDate: DateTime.now().add(const Duration(days: 10)),
+      assignedTo: 'Alex Rivera',
+      progress: 0.65,
+    ),
+    Milestone(
+      id: 'm2',
+      title: 'Community Garden & Grounds Refresh',
+      targetDate: DateTime.now().add(const Duration(days: 25)),
+      assignedTo: 'Samira Patel',
+      progress: 0.30,
+    ),
+  ];
+
+  void _addMilestone(Milestone milestone) {
+    setState(() => _milestones.insert(0, milestone));
+  }
+
+  void _updateMilestoneProgress(String id, double progress) {
+    setState(() {
+      final idx = _milestones.indexWhere((m) => m.id == id);
+      if (idx != -1) {
+        _milestones[idx] = _milestones[idx].copyWith(progress: progress);
+      }
+    });
+  }
 
   void _assignTask(String taskId, String member) {
     setState(() {

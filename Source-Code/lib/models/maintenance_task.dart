@@ -96,4 +96,46 @@ class MaintenanceTask {
       notes: notes,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'assetName': assetName,
+        'category': category,
+        'location': location,
+        'priority': priority.name,
+        'status': status.name,
+        'recurrence': recurrence.name,
+        'startDate': startDate.toIso8601String(),
+        'scheduledDate': scheduledDate.toIso8601String(),
+        'assignedTo': assignedTo,
+        'notes': notes,
+      };
+
+  factory MaintenanceTask.fromJson(Map<String, dynamic> json) =>
+      MaintenanceTask(
+        id: json['id'] as String,
+        title: json['title'] as String,
+        assetName: (json['assetName'] as String?) ?? 'General',
+        category: (json['category'] as String?) ?? 'General Repairs',
+        location: (json['location'] as String?) ?? 'Main Building',
+        priority: TaskPriority.values.firstWhere(
+          (p) => p.name == json['priority'],
+          orElse: () => TaskPriority.medium,
+        ),
+        status: TaskStatus.values.firstWhere(
+          (s) => s.name == json['status'],
+          orElse: () => TaskStatus.notStarted,
+        ),
+        recurrence: RecurrenceFrequency.values.firstWhere(
+          (r) => r.name == json['recurrence'],
+          orElse: () => RecurrenceFrequency.none,
+        ),
+        startDate: DateTime.tryParse(json['startDate'] as String? ?? ''),
+        scheduledDate:
+            DateTime.tryParse(json['scheduledDate'] as String? ?? '') ??
+                DateTime.now(),
+        assignedTo: (json['assignedTo'] as String?) ?? 'Unassigned',
+        notes: (json['notes'] as String?) ?? '',
+      );
 }

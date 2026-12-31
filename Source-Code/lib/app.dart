@@ -21,6 +21,7 @@ import 'screens/task_management_screen.dart';
 import 'screens/team_assignment_screen.dart';
 import 'screens/timeline_screen.dart';
 import 'services/auth_service.dart';
+import 'services/database_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/notifications_sheet.dart';
 
@@ -34,17 +35,29 @@ class MaintenanceSchedulerApp extends StatefulWidget {
 
 class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
   final AuthService _authService = AuthService();
+  final DatabaseService _db = DatabaseService();
   AppUser? _currentUser;
+  bool _isLoading = true;
   int _selectedIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    _authService.restoreSession().then((user) {
-      if (mounted && user != null) {
-        setState(() => _currentUser = user);
-      }
-    });
+    _initApp();
+  }
+
+  Future<void> _initApp() async {
+    final user = await _authService.restoreSession();
+    final loadedTasks = await _db.loadTasks(_tasks);
+    if (mounted) {
+      setState(() {
+        _currentUser = user;
+        _tasks
+          ..clear()
+          ..addAll(loadedTasks);
+        _isLoading = false;
+      });
+    }
   }
 
   Future<void> _logout() async {
@@ -154,6 +167,7 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
         TimelineEventType.taskCreated,
       );
     });
+    _db.saveTasks(_tasks);
   }
 
   void _updateTask(MaintenanceTask updated) {
@@ -163,12 +177,14 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
         _tasks[index] = updated;
       }
     });
+    _db.saveTasks(_tasks);
   }
 
   void _deleteTask(String id) {
     setState(() {
       _tasks.removeWhere((t) => t.id == id);
     });
+    _db.saveTasks(_tasks);
   }
 
   void _toggleStatus(MaintenanceTask task) {
@@ -399,8 +415,10 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       onGenerateRoute: AppRoutes.onGenerateRoute,
-      home: _currentUser == null
-          ? AuthScreen(
+      home: _isLoading
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : _currentUser == null
+              ? AuthScreen(
               authService: _authService,
               onAuthenticated: (user) => setState(() => _currentUser = user),
             )

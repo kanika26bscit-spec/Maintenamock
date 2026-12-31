@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'core/app_config.dart';
 import 'models/community_member.dart';
 import 'models/maintenance_category.dart';
+import 'models/maintenance_message.dart';
 import 'models/maintenance_task.dart';
 import 'models/milestone.dart';
 import 'models/timeline_event.dart';
@@ -11,6 +12,7 @@ import 'screens/calendar_screen.dart';
 import 'screens/categories_screen.dart';
 import 'screens/member_dashboard_screen.dart';
 import 'screens/members_screen.dart';
+import 'screens/messages_screen.dart';
 import 'screens/milestones_screen.dart';
 import 'screens/scheduler_dashboard_screen.dart';
 import 'screens/task_management_screen.dart';
@@ -181,6 +183,41 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
           }
         }
       }
+    });
+  }
+
+  final List<MaintenanceMessage> _messages = [
+    MaintenanceMessage(
+      id: 'msg1',
+      senderName: 'Community Admin',
+      senderRole: 'ADMIN',
+      content: 'Please prioritize the Rooftop Unit #3 filter replacement before Friday.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+      taskReference: 'HVAC Filter Replacement & Coil Inspection',
+    ),
+    MaintenanceMessage(
+      id: 'msg2',
+      senderName: 'Alex Rivera',
+      senderRole: 'MEMBER',
+      content: 'Filters are in stock. Starting inspection tomorrow morning.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+      taskReference: 'HVAC Filter Replacement & Coil Inspection',
+    ),
+  ];
+
+  void _sendMessage(String content) {
+    final user = _currentUser;
+    if (user == null) return;
+    setState(() {
+      _messages.add(
+        MaintenanceMessage(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          senderName: user.name,
+          senderRole: user.role.name.toUpperCase(),
+          content: content,
+          timestamp: DateTime.now(),
+        ),
+      );
     });
   }
 
@@ -379,6 +416,11 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                 onUpdateMember: _updateMember,
                 onRemoveMember: _removeMember,
               ),
+              MessagesScreen(
+                messages: _messages,
+                currentUserName: _currentUser!.name,
+                onSendMessage: _sendMessage,
+              ),
             ],
           );
 
@@ -471,6 +513,41 @@ class _CommunitySidebar extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
   });
+
+  final List<MaintenanceMessage> _messages = [
+    MaintenanceMessage(
+      id: 'msg1',
+      senderName: 'Community Admin',
+      senderRole: 'ADMIN',
+      content: 'Please prioritize the Rooftop Unit #3 filter replacement before Friday.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+      taskReference: 'HVAC Filter Replacement & Coil Inspection',
+    ),
+    MaintenanceMessage(
+      id: 'msg2',
+      senderName: 'Alex Rivera',
+      senderRole: 'MEMBER',
+      content: 'Filters are in stock. Starting inspection tomorrow morning.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+      taskReference: 'HVAC Filter Replacement & Coil Inspection',
+    ),
+  ];
+
+  void _sendMessage(String content) {
+    final user = _currentUser;
+    if (user == null) return;
+    setState(() {
+      _messages.add(
+        MaintenanceMessage(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          senderName: user.name,
+          senderRole: user.role.name.toUpperCase(),
+          content: content,
+          timestamp: DateTime.now(),
+        ),
+      );
+    });
+  }
 
   final List<CommunityMember> _communityMembers = [
     const CommunityMember(
@@ -618,6 +695,7 @@ class _CommunitySidebar extends StatelessWidget {
       (Icons.flag_outlined, Icons.flag, 'Milestones'),
       (Icons.timeline_outlined, Icons.timeline, 'Timeline'),
       (Icons.people_outline, Icons.people, 'Members'),
+      (Icons.chat_bubble_outline, Icons.chat_bubble, 'Messages'),
     ];
 
     return Container(
@@ -710,6 +788,41 @@ class _TopNavBar extends StatelessWidget {
     required this.user,
     required this.onLogout,
   });
+
+  final List<MaintenanceMessage> _messages = [
+    MaintenanceMessage(
+      id: 'msg1',
+      senderName: 'Community Admin',
+      senderRole: 'ADMIN',
+      content: 'Please prioritize the Rooftop Unit #3 filter replacement before Friday.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+      taskReference: 'HVAC Filter Replacement & Coil Inspection',
+    ),
+    MaintenanceMessage(
+      id: 'msg2',
+      senderName: 'Alex Rivera',
+      senderRole: 'MEMBER',
+      content: 'Filters are in stock. Starting inspection tomorrow morning.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+      taskReference: 'HVAC Filter Replacement & Coil Inspection',
+    ),
+  ];
+
+  void _sendMessage(String content) {
+    final user = _currentUser;
+    if (user == null) return;
+    setState(() {
+      _messages.add(
+        MaintenanceMessage(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          senderName: user.name,
+          senderRole: user.role.name.toUpperCase(),
+          content: content,
+          timestamp: DateTime.now(),
+        ),
+      );
+    });
+  }
 
   final List<CommunityMember> _communityMembers = [
     const CommunityMember(
@@ -853,6 +966,7 @@ class _TopNavBar extends StatelessWidget {
       'Milestones',
       'Timeline',
       'Members',
+      'Messages',
     ];
     return Container(
       height: 60,
@@ -892,6 +1006,41 @@ class _TopNavBar extends StatelessWidget {
 
 class _AppFooter extends StatelessWidget {
   const _AppFooter();
+
+  final List<MaintenanceMessage> _messages = [
+    MaintenanceMessage(
+      id: 'msg1',
+      senderName: 'Community Admin',
+      senderRole: 'ADMIN',
+      content: 'Please prioritize the Rooftop Unit #3 filter replacement before Friday.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+      taskReference: 'HVAC Filter Replacement & Coil Inspection',
+    ),
+    MaintenanceMessage(
+      id: 'msg2',
+      senderName: 'Alex Rivera',
+      senderRole: 'MEMBER',
+      content: 'Filters are in stock. Starting inspection tomorrow morning.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+      taskReference: 'HVAC Filter Replacement & Coil Inspection',
+    ),
+  ];
+
+  void _sendMessage(String content) {
+    final user = _currentUser;
+    if (user == null) return;
+    setState(() {
+      _messages.add(
+        MaintenanceMessage(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          senderName: user.name,
+          senderRole: user.role.name.toUpperCase(),
+          content: content,
+          timestamp: DateTime.now(),
+        ),
+      );
+    });
+  }
 
   final List<CommunityMember> _communityMembers = [
     const CommunityMember(
@@ -1063,6 +1212,41 @@ class _PlaceholderView extends StatelessWidget {
     required this.subtitle,
     required this.icon,
   });
+
+  final List<MaintenanceMessage> _messages = [
+    MaintenanceMessage(
+      id: 'msg1',
+      senderName: 'Community Admin',
+      senderRole: 'ADMIN',
+      content: 'Please prioritize the Rooftop Unit #3 filter replacement before Friday.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+      taskReference: 'HVAC Filter Replacement & Coil Inspection',
+    ),
+    MaintenanceMessage(
+      id: 'msg2',
+      senderName: 'Alex Rivera',
+      senderRole: 'MEMBER',
+      content: 'Filters are in stock. Starting inspection tomorrow morning.',
+      timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+      taskReference: 'HVAC Filter Replacement & Coil Inspection',
+    ),
+  ];
+
+  void _sendMessage(String content) {
+    final user = _currentUser;
+    if (user == null) return;
+    setState(() {
+      _messages.add(
+        MaintenanceMessage(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          senderName: user.name,
+          senderRole: user.role.name.toUpperCase(),
+          content: content,
+          timestamp: DateTime.now(),
+        ),
+      );
+    });
+  }
 
   final List<CommunityMember> _communityMembers = [
     const CommunityMember(

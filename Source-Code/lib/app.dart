@@ -3,6 +3,7 @@ import 'core/app_config.dart';
 import 'models/maintenance_task.dart';
 import 'routes/app_routes.dart';
 import 'screens/scheduler_dashboard_screen.dart';
+import 'screens/task_management_screen.dart';
 import 'theme/app_theme.dart';
 
 class MaintenanceSchedulerApp extends StatefulWidget {
@@ -65,6 +66,21 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
     });
   }
 
+  void _updateTask(MaintenanceTask updated) {
+    setState(() {
+      final index = _tasks.indexWhere((t) => t.id == updated.id);
+      if (index != -1) {
+        _tasks[index] = updated;
+      }
+    });
+  }
+
+  void _deleteTask(String id) {
+    setState(() {
+      _tasks.removeWhere((t) => t.id == id);
+    });
+  }
+
   void _toggleStatus(MaintenanceTask task) {
     setState(() {
       final index = _tasks.indexWhere((t) => t.id == task.id);
@@ -97,10 +113,11 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                 onAddTask: _addTask,
                 onToggleStatus: _toggleStatus,
               ),
-              const _PlaceholderView(
-                title: 'Calendar Schedule',
-                subtitle: 'Timeline and calendar view coming in next updates.',
-                icon: Icons.calendar_month_outlined,
+              TaskManagementScreen(
+                tasks: _tasks,
+                onAddTask: _addTask,
+                onUpdateTask: _updateTask,
+                onDeleteTask: _deleteTask,
               ),
               const _PlaceholderView(
                 title: 'Equipment & Assets',

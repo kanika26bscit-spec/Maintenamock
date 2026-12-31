@@ -3,8 +3,13 @@ import '../models/maintenance_task.dart';
 
 class TaskCreationDialog extends StatefulWidget {
   final ValueChanged<MaintenanceTask> onCreateTask;
+  final MaintenanceTask? initialTask;
 
-  const TaskCreationDialog({super.key, required this.onCreateTask});
+  const TaskCreationDialog({
+    super.key,
+    required this.onCreateTask,
+    this.initialTask,
+  });
 
   @override
   State<TaskCreationDialog> createState() => _TaskCreationDialogState();
@@ -21,6 +26,22 @@ class _TaskCreationDialogState extends State<TaskCreationDialog> {
   TaskPriority _priority = TaskPriority.medium;
   DateTime _startDate = DateTime.now();
   DateTime _deadline = DateTime.now().add(const Duration(days: 2));
+
+  @override
+  void initState() {
+    super.initState();
+    final t = widget.initialTask;
+    if (t != null) {
+      _titleCtrl.text = t.title;
+      _descCtrl.text = t.notes;
+      _locationCtrl.text = t.location;
+      _memberCtrl.text = t.assignedTo;
+      if (_categories.contains(t.category)) _category = t.category;
+      _priority = t.priority;
+      _startDate = t.startDate;
+      _deadline = t.scheduledDate;
+    }
+  }
 
   static const _categories = [
     'HVAC',
@@ -67,8 +88,9 @@ class _TaskCreationDialogState extends State<TaskCreationDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isEditing = widget.initialTask != null;
     return AlertDialog(
-      title: const Text('Create Maintenance Task'),
+      title: Text(isEditing ? 'Edit Maintenance Task' : 'Create Maintenance Task'),
       content: SizedBox(
         width: 480,
         child: Form(
@@ -184,13 +206,14 @@ class _TaskCreationDialogState extends State<TaskCreationDialog> {
             if (!(_formKey.currentState?.validate() ?? false)) return;
             widget.onCreateTask(
               MaintenanceTask(
-                id: DateTime.now().millisecondsSinceEpoch.toString(),
+                id: widget.initialTask?.id ??
+                    DateTime.now().millisecondsSinceEpoch.toString(),
                 title: _titleCtrl.text.trim(),
                 assetName: _locationCtrl.text.trim(),
                 location: _locationCtrl.text.trim(),
                 category: _category,
                 priority: _priority,
-                status: TaskStatus.scheduled,
+                status: widget.initialTask?.status ?? TaskStatus.scheduled,
                 startDate: _startDate,
                 scheduledDate: _deadline,
                 assignedTo: _memberCtrl.text.trim().isEmpty
@@ -201,7 +224,7 @@ class _TaskCreationDialogState extends State<TaskCreationDialog> {
             );
             Navigator.pop(context);
           },
-          child: const Text('Create Task'),
+          child: Text(isEditing ? 'Save Changes' : 'Create Task'),
         ),
       ],
     );

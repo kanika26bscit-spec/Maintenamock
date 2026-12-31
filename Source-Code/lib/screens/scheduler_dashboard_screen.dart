@@ -437,12 +437,11 @@ class _UpcomingActivitiesCard extends StatelessWidget {
             if (upcoming.isEmpty)
               const Text('No upcoming maintenance activities.')
             else
-              ...upcoming.take(3).map((t) {
-                final d = t.scheduledDate;
-                final dateStr =
+              ...upcoming.take(4).map((t) {
+                String fmt(DateTime d) =>
                     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: Row(
                     children: [
                       Icon(
@@ -452,14 +451,40 @@ class _UpcomingActivitiesCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
-                          '${t.title} · ${t.assetName}',
-                          overflow: TextOverflow.ellipsis,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              t.title,
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              'Start: ${fmt(t.startDate)} · Deadline: ${fmt(t.scheduledDate)} · ${t.assignedTo}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
                       ),
-                      Text(
-                        dateStr,
-                        style: Theme.of(context).textTheme.bodySmall,
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _priorityColor(t.priority).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          t.priority.name.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: _priorityColor(t.priority),
+                          ),
+                        ),
                       ),
                     ],
                   ),

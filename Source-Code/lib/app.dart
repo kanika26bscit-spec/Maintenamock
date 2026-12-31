@@ -9,6 +9,7 @@ import 'routes/app_routes.dart';
 import 'screens/auth_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/categories_screen.dart';
+import 'screens/member_dashboard_screen.dart';
 import 'screens/members_screen.dart';
 import 'screens/milestones_screen.dart';
 import 'screens/scheduler_dashboard_screen.dart';
@@ -334,11 +335,18 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
           final mainContent = IndexedStack(
             index: _selectedIndex,
             children: [
-              SchedulerDashboardScreen(
-                tasks: _tasks,
-                onAddTask: _addTask,
-                onToggleStatus: _toggleStatus,
-              ),
+              if (_currentUser?.role == UserRole.member)
+                MemberDashboardScreen(
+                  memberName: _currentUser!.name,
+                  tasks: _tasks,
+                  onToggleStatus: _toggleStatus,
+                )
+              else
+                SchedulerDashboardScreen(
+                  tasks: _tasks,
+                  onAddTask: _addTask,
+                  onToggleStatus: _toggleStatus,
+                ),
               TaskManagementScreen(
                 tasks: _tasks,
                 onAddTask: _addTask,

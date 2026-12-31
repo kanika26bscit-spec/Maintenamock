@@ -89,7 +89,7 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
       home: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 840;
-          final body = IndexedStack(
+          final mainContent = IndexedStack(
             index: _selectedIndex,
             children: [
               SchedulerDashboardScreen(
@@ -115,75 +115,242 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
             ],
           );
 
-          if (isWide) {
-            return Scaffold(
-              body: Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: _selectedIndex,
-                    onDestinationSelected: (i) =>
-                        setState(() => _selectedIndex = i),
-                    labelType: NavigationRailLabelType.all,
-                    destinations: const [
-                      NavigationRailDestination(
-                        icon: Icon(Icons.dashboard_outlined),
-                        selectedIcon: Icon(Icons.dashboard),
-                        label: Text('Dashboard'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.calendar_month_outlined),
-                        selectedIcon: Icon(Icons.calendar_month),
-                        label: Text('Schedule'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.precision_manufacturing_outlined),
-                        selectedIcon: Icon(Icons.precision_manufacturing),
-                        label: Text('Assets'),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.settings_outlined),
-                        selectedIcon: Icon(Icons.settings),
-                        label: Text('Settings'),
-                      ),
-                    ],
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: body),
-                ],
-              ),
-            );
-          }
+          final sidebar = _CommunitySidebar(
+            selectedIndex: _selectedIndex,
+            onSelect: (i) => setState(() => _selectedIndex = i),
+          );
 
           return Scaffold(
-            body: body,
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (i) => setState(() => _selectedIndex = i),
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.dashboard_outlined),
-                  selectedIcon: Icon(Icons.dashboard),
-                  label: 'Dashboard',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.calendar_month_outlined),
-                  selectedIcon: Icon(Icons.calendar_month),
-                  label: 'Schedule',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.precision_manufacturing_outlined),
-                  selectedIcon: Icon(Icons.precision_manufacturing),
-                  label: 'Assets',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings),
-                  label: 'Settings',
+            appBar: isWide
+                ? null
+                : AppBar(
+                    title: Text(
+                      AppConfig.communityName,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+            drawer: isWide ? null : Drawer(child: sidebar),
+            body: Row(
+              children: [
+                if (isWide) sidebar,
+                if (isWide) const VerticalDivider(width: 1),
+                Expanded(
+                  child: Column(
+                    children: [
+                      if (isWide) _TopNavBar(selectedIndex: _selectedIndex),
+                      Expanded(child: mainContent),
+                      const _AppFooter(),
+                    ],
+                  ),
                 ),
               ],
             ),
+            bottomNavigationBar: isWide
+                ? null
+                : NavigationBar(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: (i) =>
+                        setState(() => _selectedIndex = i),
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.dashboard_outlined),
+                        selectedIcon: Icon(Icons.dashboard),
+                        label: 'Dashboard',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.calendar_month_outlined),
+                        selectedIcon: Icon(Icons.calendar_month),
+                        label: 'Schedule',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.precision_manufacturing_outlined),
+                        selectedIcon: Icon(Icons.precision_manufacturing),
+                        label: 'Assets',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.settings_outlined),
+                        selectedIcon: Icon(Icons.settings),
+                        label: 'Settings',
+                      ),
+                    ],
+                  ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _CommunitySidebar extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+
+  const _CommunitySidebar({
+    required this.selectedIndex,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      (Icons.dashboard_outlined, Icons.dashboard, 'Dashboard'),
+      (Icons.calendar_month_outlined, Icons.calendar_month, 'Schedule'),
+      (
+        Icons.precision_manufacturing_outlined,
+        Icons.precision_manufacturing,
+        'Assets'
+      ),
+      (Icons.settings_outlined, Icons.settings, 'Settings'),
+    ];
+
+    return Container(
+      width: 240,
+      color: Theme.of(context).colorScheme.surface,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.apartment_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppConfig.communityName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        'Community Portal',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          const SizedBox(height: 8),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                final (icon, activeIcon, label) = items[index];
+                final selected = selectedIndex == index;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: ListTile(
+                    selected: selected,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    leading: Icon(selected ? activeIcon : icon),
+                    title: Text(
+                      label,
+                      style: TextStyle(
+                        fontWeight:
+                            selected ? FontWeight.w600 : FontWeight.w500,
+                      ),
+                    ),
+                    onTap: () => onSelect(index),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TopNavBar extends StatelessWidget {
+  final int selectedIndex;
+
+  const _TopNavBar({required this.selectedIndex});
+
+  @override
+  Widget build(BuildContext context) {
+    const titles = ['Dashboard', 'Schedule', 'Assets', 'Settings'];
+    return Container(
+      height: 60,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: Theme.of(context).dividerColor.withValues(alpha: 0.4),
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          Text(
+            titles[selectedIndex],
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          ),
+          const Spacer(),
+          Chip(
+            label: Text(AppConfig.environment.toUpperCase()),
+            visualDensity: VisualDensity.compact,
+          ),
+          const SizedBox(width: 12),
+          const CircleAvatar(
+            radius: 16,
+            child: Icon(Icons.person_outline, size: 18),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AppFooter extends StatelessWidget {
+  const _AppFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        border: Border(
+          top: BorderSide(
+            color: Theme.of(context).dividerColor.withValues(alpha: 0.4),
+          ),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            '© 2026 ${AppConfig.communityName} · Maintenance Scheduler',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          Text(
+            'v1.0.0',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
       ),
     );
   }
@@ -202,25 +369,22 @@ class _PlaceholderView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            Text(subtitle),
-          ],
-        ),
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Text(subtitle),
+        ],
       ),
     );
   }

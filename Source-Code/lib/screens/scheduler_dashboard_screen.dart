@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/maintenance_task.dart';
 import '../widgets/kpi_card.dart';
+import '../widgets/task_creation_dialog.dart';
 
 class SchedulerDashboardScreen extends StatefulWidget {
   final List<MaintenanceTask> tasks;
@@ -211,97 +212,9 @@ class _SchedulerDashboardScreenState extends State<SchedulerDashboardScreen> {
   }
 
   Future<void> _showAddTaskDialog(BuildContext context) async {
-    final titleCtrl = TextEditingController();
-    final assetCtrl = TextEditingController();
-    final techCtrl = TextEditingController();
-    TaskPriority priority = TaskPriority.medium;
-
     await showDialog<void>(
       context: context,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setDialogState) {
-            return AlertDialog(
-              title: const Text('Schedule Maintenance Task'),
-              content: SizedBox(
-                width: 420,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: titleCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Task Title',
-                        hintText: 'e.g., HVAC Filter Replacement',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: assetCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Asset / Equipment',
-                        hintText: 'e.g., Rooftop Unit #3',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: techCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Assigned Technician',
-                        hintText: 'e.g., Alex Rivera',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<TaskPriority>(
-                      value: priority,
-                      decoration: const InputDecoration(labelText: 'Priority'),
-                      items: TaskPriority.values
-                          .map((p) => DropdownMenuItem(
-                                value: p,
-                                child: Text(p.name.toUpperCase()),
-                              ))
-                          .toList(),
-                      onChanged: (v) {
-                        if (v != null) setDialogState(() => priority = v);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    if (titleCtrl.text.trim().isEmpty) return;
-                    widget.onAddTask(
-                      MaintenanceTask(
-                        id: DateTime.now().millisecondsSinceEpoch.toString(),
-                        title: titleCtrl.text.trim(),
-                        assetName: assetCtrl.text.trim().isEmpty
-                            ? 'General Facility'
-                            : assetCtrl.text.trim(),
-                        category: 'Preventive',
-                        priority: priority,
-                        status: TaskStatus.scheduled,
-                        scheduledDate:
-                            DateTime.now().add(const Duration(days: 2)),
-                        assignedTo: techCtrl.text.trim().isEmpty
-                            ? 'Unassigned'
-                            : techCtrl.text.trim(),
-                      ),
-                    );
-                    Navigator.pop(ctx);
-                  },
-                  child: const Text('Schedule'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (_) => TaskCreationDialog(onCreateTask: widget.onAddTask),
     );
   }
 }

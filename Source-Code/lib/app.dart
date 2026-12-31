@@ -3,6 +3,7 @@ import 'core/app_config.dart';
 import 'models/maintenance_category.dart';
 import 'models/maintenance_task.dart';
 import 'routes/app_routes.dart';
+import 'screens/calendar_screen.dart';
 import 'screens/categories_screen.dart';
 import 'screens/scheduler_dashboard_screen.dart';
 import 'screens/task_management_screen.dart';
@@ -185,6 +186,7 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                 members: _members,
                 onAssignTask: _assignTask,
               ),
+              CalendarScreen(tasks: _tasks),
             ],
           );
 
@@ -243,7 +245,12 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                       NavigationDestination(
                         icon: Icon(Icons.settings_outlined),
                         selectedIcon: Icon(Icons.settings),
-                        label: 'Settings',
+                        label: 'Team',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.event_note_outlined),
+                        selectedIcon: Icon(Icons.event_note),
+                        label: 'Calendar',
                       ),
                     ],
                   ),
@@ -324,7 +331,8 @@ class _CommunitySidebar extends StatelessWidget {
         Icons.precision_manufacturing,
         'Assets'
       ),
-      (Icons.settings_outlined, Icons.settings, 'Settings'),
+      (Icons.settings_outlined, Icons.settings, 'Team'),
+      (Icons.event_note_outlined, Icons.event_note, 'Calendar'),
     ];
 
     return Container(
@@ -465,7 +473,7 @@ class _TopNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const titles = ['Dashboard', 'Schedule', 'Assets', 'Settings'];
+    const titles = ['Dashboard', 'Schedule', 'Assets', 'Team', 'Calendar'];
     return Container(
       height: 60,
       padding: const EdgeInsets.symmetric(horizontal: 24),

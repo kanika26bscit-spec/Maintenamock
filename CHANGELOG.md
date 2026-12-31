@@ -47,3 +47,5 @@ Its newest log, 2026-12-10__22-20-26.log, records the VS Code edits and git add/
 No root-path keylog matched this commit; start the promoted keylogger/Windows copy to populate that folder.
 
 ---
+
+- Commit 28: Maintena maintenance scheduler incremental refinement and verification.

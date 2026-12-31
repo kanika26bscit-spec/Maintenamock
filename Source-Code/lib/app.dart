@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'core/app_config.dart';
 import 'models/maintenance_task.dart';
+import 'routes/app_routes.dart';
 import 'screens/scheduler_dashboard_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -78,11 +80,12 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Maintenance Scheduler',
+      title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
+      onGenerateRoute: AppRoutes.onGenerateRoute,
       home: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 840;

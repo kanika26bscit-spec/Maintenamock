@@ -15,6 +15,7 @@ import 'screens/member_dashboard_screen.dart';
 import 'screens/members_screen.dart';
 import 'screens/messages_screen.dart';
 import 'screens/milestones_screen.dart';
+import 'screens/progress_tracking_screen.dart';
 import 'screens/scheduler_dashboard_screen.dart';
 import 'screens/task_management_screen.dart';
 import 'screens/team_assignment_screen.dart';
@@ -458,6 +459,10 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                 currentUserName: _currentUser!.name,
                 onSendMessage: _sendMessage,
               ),
+              ProgressTrackingScreen(
+                tasks: _tasks,
+                milestones: _milestones,
+              ),
             ],
           );
 
@@ -772,6 +777,7 @@ class _CommunitySidebar extends StatelessWidget {
       (Icons.timeline_outlined, Icons.timeline, 'Timeline'),
       (Icons.people_outline, Icons.people, 'Members'),
       (Icons.chat_bubble_outline, Icons.chat_bubble, 'Messages'),
+      (Icons.analytics_outlined, Icons.analytics, 'Progress'),
     ];
 
     return Container(
@@ -1082,6 +1088,7 @@ class _TopNavBar extends StatelessWidget {
       'Timeline',
       'Members',
       'Messages',
+      'Progress',
     ];
     return Container(
       height: 60,

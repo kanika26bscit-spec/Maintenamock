@@ -6,6 +6,7 @@ import 'routes/app_routes.dart';
 import 'screens/categories_screen.dart';
 import 'screens/scheduler_dashboard_screen.dart';
 import 'screens/task_management_screen.dart';
+import 'screens/team_assignment_screen.dart';
 import 'theme/app_theme.dart';
 
 class MaintenanceSchedulerApp extends StatefulWidget {
@@ -96,6 +97,23 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
     });
   }
 
+  final List<String> _members = const [
+    'Alex Rivera',
+    'Jordan Lee',
+    'Samira Patel',
+    'Chris Morgan',
+    'Taylor Chen',
+  ];
+
+  void _assignTask(String taskId, String member) {
+    setState(() {
+      final idx = _tasks.indexWhere((t) => t.id == taskId);
+      if (idx != -1) {
+        _tasks[idx] = _tasks[idx].copyWith(assignedTo: member);
+      }
+    });
+  }
+
   void _addCategory(String name) {
     setState(() {
       _categories.add(
@@ -162,10 +180,10 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                 onRenameCategory: _renameCategory,
                 onDeleteCategory: _deleteCategory,
               ),
-              const _PlaceholderView(
-                title: 'Settings',
-                subtitle: 'Notification and team preferences.',
-                icon: Icons.settings_outlined,
+              TeamAssignmentScreen(
+                tasks: _tasks,
+                members: _members,
+                onAssignTask: _assignTask,
               ),
             ],
           );
@@ -244,6 +262,23 @@ class _CommunitySidebar extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
   });
+
+  final List<String> _members = const [
+    'Alex Rivera',
+    'Jordan Lee',
+    'Samira Patel',
+    'Chris Morgan',
+    'Taylor Chen',
+  ];
+
+  void _assignTask(String taskId, String member) {
+    setState(() {
+      final idx = _tasks.indexWhere((t) => t.id == taskId);
+      if (idx != -1) {
+        _tasks[idx] = _tasks[idx].copyWith(assignedTo: member);
+      }
+    });
+  }
 
   void _addCategory(String name) {
     setState(() {
@@ -377,6 +412,23 @@ class _TopNavBar extends StatelessWidget {
 
   const _TopNavBar({required this.selectedIndex});
 
+  final List<String> _members = const [
+    'Alex Rivera',
+    'Jordan Lee',
+    'Samira Patel',
+    'Chris Morgan',
+    'Taylor Chen',
+  ];
+
+  void _assignTask(String taskId, String member) {
+    setState(() {
+      final idx = _tasks.indexWhere((t) => t.id == taskId);
+      if (idx != -1) {
+        _tasks[idx] = _tasks[idx].copyWith(assignedTo: member);
+      }
+    });
+  }
+
   void _addCategory(String name) {
     setState(() {
       _categories.add(
@@ -449,6 +501,23 @@ class _TopNavBar extends StatelessWidget {
 
 class _AppFooter extends StatelessWidget {
   const _AppFooter();
+
+  final List<String> _members = const [
+    'Alex Rivera',
+    'Jordan Lee',
+    'Samira Patel',
+    'Chris Morgan',
+    'Taylor Chen',
+  ];
+
+  void _assignTask(String taskId, String member) {
+    setState(() {
+      final idx = _tasks.indexWhere((t) => t.id == taskId);
+      if (idx != -1) {
+        _tasks[idx] = _tasks[idx].copyWith(assignedTo: member);
+      }
+    });
+  }
 
   void _addCategory(String name) {
     setState(() {
@@ -523,6 +592,23 @@ class _PlaceholderView extends StatelessWidget {
     required this.subtitle,
     required this.icon,
   });
+
+  final List<String> _members = const [
+    'Alex Rivera',
+    'Jordan Lee',
+    'Samira Patel',
+    'Chris Morgan',
+    'Taylor Chen',
+  ];
+
+  void _assignTask(String taskId, String member) {
+    setState(() {
+      final idx = _tasks.indexWhere((t) => t.id == taskId);
+      if (idx != -1) {
+        _tasks[idx] = _tasks[idx].copyWith(assignedTo: member);
+      }
+    });
+  }
 
   void _addCategory(String name) {
     setState(() {

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'core/app_config.dart';
+import 'models/maintenance_category.dart';
 import 'models/maintenance_task.dart';
 import 'routes/app_routes.dart';
+import 'screens/categories_screen.dart';
 import 'screens/scheduler_dashboard_screen.dart';
 import 'screens/task_management_screen.dart';
 import 'theme/app_theme.dart';
@@ -16,6 +18,7 @@ class MaintenanceSchedulerApp extends StatefulWidget {
 
 class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
   int _selectedIndex = 0;
+  final List<MaintenanceCategory> _categories = MaintenanceCategory.defaults();
 
   final List<MaintenanceTask> _tasks = [
     MaintenanceTask(
@@ -93,6 +96,40 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
     });
   }
 
+  void _addCategory(String name) {
+    setState(() {
+      _categories.add(
+        MaintenanceCategory(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          name: name,
+          icon: Icons.category_outlined,
+          color: const Color(0xFF2563EB),
+        ),
+      );
+    });
+  }
+
+  void _renameCategory(String id, String newName) {
+    setState(() {
+      final idx = _categories.indexWhere((c) => c.id == id);
+      if (idx != -1) {
+        final old = _categories[idx];
+        _categories[idx] = MaintenanceCategory(
+          id: old.id,
+          name: newName,
+          icon: old.icon,
+          color: old.color,
+        );
+      }
+    });
+  }
+
+  void _deleteCategory(String id) {
+    setState(() {
+      _categories.removeWhere((c) => c.id == id);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -119,10 +156,11 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                 onUpdateTask: _updateTask,
                 onDeleteTask: _deleteTask,
               ),
-              const _PlaceholderView(
-                title: 'Equipment & Assets',
-                subtitle: 'Asset registry and maintenance history.',
-                icon: Icons.precision_manufacturing_outlined,
+              CategoriesScreen(
+                categories: _categories,
+                onAddCategory: _addCategory,
+                onRenameCategory: _renameCategory,
+                onDeleteCategory: _deleteCategory,
               ),
               const _PlaceholderView(
                 title: 'Settings',
@@ -206,6 +244,40 @@ class _CommunitySidebar extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
   });
+
+  void _addCategory(String name) {
+    setState(() {
+      _categories.add(
+        MaintenanceCategory(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          name: name,
+          icon: Icons.category_outlined,
+          color: const Color(0xFF2563EB),
+        ),
+      );
+    });
+  }
+
+  void _renameCategory(String id, String newName) {
+    setState(() {
+      final idx = _categories.indexWhere((c) => c.id == id);
+      if (idx != -1) {
+        final old = _categories[idx];
+        _categories[idx] = MaintenanceCategory(
+          id: old.id,
+          name: newName,
+          icon: old.icon,
+          color: old.color,
+        );
+      }
+    });
+  }
+
+  void _deleteCategory(String id) {
+    setState(() {
+      _categories.removeWhere((c) => c.id == id);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -305,6 +377,40 @@ class _TopNavBar extends StatelessWidget {
 
   const _TopNavBar({required this.selectedIndex});
 
+  void _addCategory(String name) {
+    setState(() {
+      _categories.add(
+        MaintenanceCategory(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          name: name,
+          icon: Icons.category_outlined,
+          color: const Color(0xFF2563EB),
+        ),
+      );
+    });
+  }
+
+  void _renameCategory(String id, String newName) {
+    setState(() {
+      final idx = _categories.indexWhere((c) => c.id == id);
+      if (idx != -1) {
+        final old = _categories[idx];
+        _categories[idx] = MaintenanceCategory(
+          id: old.id,
+          name: newName,
+          icon: old.icon,
+          color: old.color,
+        );
+      }
+    });
+  }
+
+  void _deleteCategory(String id) {
+    setState(() {
+      _categories.removeWhere((c) => c.id == id);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     const titles = ['Dashboard', 'Schedule', 'Assets', 'Settings'];
@@ -343,6 +449,40 @@ class _TopNavBar extends StatelessWidget {
 
 class _AppFooter extends StatelessWidget {
   const _AppFooter();
+
+  void _addCategory(String name) {
+    setState(() {
+      _categories.add(
+        MaintenanceCategory(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          name: name,
+          icon: Icons.category_outlined,
+          color: const Color(0xFF2563EB),
+        ),
+      );
+    });
+  }
+
+  void _renameCategory(String id, String newName) {
+    setState(() {
+      final idx = _categories.indexWhere((c) => c.id == id);
+      if (idx != -1) {
+        final old = _categories[idx];
+        _categories[idx] = MaintenanceCategory(
+          id: old.id,
+          name: newName,
+          icon: old.icon,
+          color: old.color,
+        );
+      }
+    });
+  }
+
+  void _deleteCategory(String id) {
+    setState(() {
+      _categories.removeWhere((c) => c.id == id);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -383,6 +523,40 @@ class _PlaceholderView extends StatelessWidget {
     required this.subtitle,
     required this.icon,
   });
+
+  void _addCategory(String name) {
+    setState(() {
+      _categories.add(
+        MaintenanceCategory(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          name: name,
+          icon: Icons.category_outlined,
+          color: const Color(0xFF2563EB),
+        ),
+      );
+    });
+  }
+
+  void _renameCategory(String id, String newName) {
+    setState(() {
+      final idx = _categories.indexWhere((c) => c.id == id);
+      if (idx != -1) {
+        final old = _categories[idx];
+        _categories[idx] = MaintenanceCategory(
+          id: old.id,
+          name: newName,
+          icon: old.icon,
+          color: old.color,
+        );
+      }
+    });
+  }
+
+  void _deleteCategory(String id) {
+    setState(() {
+      _categories.removeWhere((c) => c.id == id);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

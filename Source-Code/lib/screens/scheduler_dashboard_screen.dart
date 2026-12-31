@@ -37,13 +37,18 @@ class _SchedulerDashboardScreenState extends State<SchedulerDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final total = widget.tasks.length;
-    final scheduled =
-        widget.tasks.where((t) => t.status == TaskStatus.scheduled).length;
-    final inProgress =
-        widget.tasks.where((t) => t.status == TaskStatus.inProgress).length;
-    final overdue =
+    final totalRequests = widget.tasks.length;
+    final pendingTasks = widget.tasks
+        .where((t) =>
+            t.status == TaskStatus.scheduled ||
+            t.status == TaskStatus.inProgress)
+        .length;
+    final completedTasks =
+        widget.tasks.where((t) => t.status == TaskStatus.completed).length;
+    final overdueTasks =
         widget.tasks.where((t) => t.status == TaskStatus.overdue).length;
+    final completionRate =
+        totalRequests == 0 ? 0.0 : completedTasks / totalRequests;
 
     return Scaffold(
       appBar: AppBar(
@@ -91,30 +96,67 @@ class _SchedulerDashboardScreenState extends State<SchedulerDashboardScreen> {
                       childAspectRatio: isWide ? 2.1 : 1.75,
                       children: [
                         _KpiCard(
-                          title: 'Total Tasks',
-                          value: '$total',
+                          title: 'Total Requests',
+                          value: '$totalRequests',
                           icon: Icons.assignment_outlined,
                           color: const Color(0xFF2563EB),
                         ),
                         _KpiCard(
-                          title: 'Scheduled',
-                          value: '$scheduled',
-                          icon: Icons.event_available_outlined,
-                          color: const Color(0xFF0EA5E9),
-                        ),
-                        _KpiCard(
-                          title: 'In Progress',
-                          value: '$inProgress',
-                          icon: Icons.engineering_outlined,
+                          title: 'Pending Tasks',
+                          value: '$pendingTasks',
+                          icon: Icons.pending_actions_outlined,
                           color: const Color(0xFFF59E0B),
                         ),
                         _KpiCard(
-                          title: 'Overdue',
-                          value: '$overdue',
+                          title: 'Completed Tasks',
+                          value: '$completedTasks',
+                          icon: Icons.task_alt_outlined,
+                          color: const Color(0xFF10B981),
+                        ),
+                        _KpiCard(
+                          title: 'Overdue Tasks',
+                          value: '$overdueTasks',
                           icon: Icons.warning_amber_rounded,
                           color: const Color(0xFFEF4444),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 16),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Admin Overview — Completion Rate',
+                                  style: TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                                Text(
+                                  '${(completionRate * 100).round()}%',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF10B981),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: LinearProgressIndicator(
+                                value: completionRate,
+                                minHeight: 8,
+                                backgroundColor: const Color(0xFFE2E8F0),
+                                color: const Color(0xFF10B981),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 24),
                     Wrap(

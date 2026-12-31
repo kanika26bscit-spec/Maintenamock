@@ -24,6 +24,7 @@ class _TaskCreationDialogState extends State<TaskCreationDialog> {
 
   String _category = 'HVAC';
   TaskPriority _priority = TaskPriority.medium;
+  RecurrenceFrequency _recurrence = RecurrenceFrequency.none;
   DateTime _startDate = DateTime.now();
   DateTime _deadline = DateTime.now().add(const Duration(days: 2));
 
@@ -38,6 +39,7 @@ class _TaskCreationDialogState extends State<TaskCreationDialog> {
       _memberCtrl.text = t.assignedTo;
       if (_categories.contains(t.category)) _category = t.category;
       _priority = t.priority;
+      _recurrence = t.recurrence;
       _startDate = t.startDate;
       _deadline = t.scheduledDate;
     }
@@ -119,6 +121,20 @@ class _TaskCreationDialogState extends State<TaskCreationDialog> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                DropdownButtonFormField<RecurrenceFrequency>(
+                  value: _recurrence,
+                  decoration: const InputDecoration(labelText: 'Recurrence'),
+                  items: RecurrenceFrequency.values
+                      .map((r) => DropdownMenuItem(
+                            value: r,
+                            child: Text(r.name.toUpperCase()),
+                          ))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => _recurrence = v);
+                  },
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -172,6 +188,20 @@ class _TaskCreationDialogState extends State<TaskCreationDialog> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                DropdownButtonFormField<RecurrenceFrequency>(
+                  value: _recurrence,
+                  decoration: const InputDecoration(labelText: 'Recurrence'),
+                  items: RecurrenceFrequency.values
+                      .map((r) => DropdownMenuItem(
+                            value: r,
+                            child: Text(r.name.toUpperCase()),
+                          ))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => _recurrence = v);
+                  },
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -214,6 +244,7 @@ class _TaskCreationDialogState extends State<TaskCreationDialog> {
                 category: _category,
                 priority: _priority,
                 status: widget.initialTask?.status ?? TaskStatus.notStarted,
+                recurrence: _recurrence,
                 startDate: _startDate,
                 scheduledDate: _deadline,
                 assignedTo: _memberCtrl.text.trim().isEmpty

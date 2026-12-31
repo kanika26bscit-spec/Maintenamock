@@ -94,6 +94,12 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
             ? TaskStatus.pending
             : TaskStatus.completed;
         _tasks[index] = task.copyWith(status: nextStatus);
+        if (nextStatus == TaskStatus.completed) {
+          final nextTask = task.generateNextOccurrence();
+          if (nextTask != null) {
+            _tasks.insert(0, nextTask);
+          }
+        }
       }
     });
   }

@@ -6,6 +6,7 @@ import 'models/maintenance_task.dart';
 import 'models/milestone.dart';
 import 'models/timeline_event.dart';
 import 'routes/app_routes.dart';
+import 'screens/auth_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/categories_screen.dart';
 import 'screens/members_screen.dart';
@@ -14,6 +15,7 @@ import 'screens/scheduler_dashboard_screen.dart';
 import 'screens/task_management_screen.dart';
 import 'screens/team_assignment_screen.dart';
 import 'screens/timeline_screen.dart';
+import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
 class MaintenanceSchedulerApp extends StatefulWidget {
@@ -25,7 +27,29 @@ class MaintenanceSchedulerApp extends StatefulWidget {
 }
 
 class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
+  final AuthService _authService = AuthService();
+  AppUser? _currentUser;
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _authService.restoreSession().then((user) {
+      if (mounted && user != null) {
+        setState(() => _currentUser = user);
+      }
+    });
+  }
+
+  Future<void> _logout() async {
+    await _authService.logout();
+    if (mounted) {
+      setState(() {
+        _currentUser = null;
+        _selectedIndex = 0;
+      });
+    }
+  }
   final List<MaintenanceCategory> _categories = MaintenanceCategory.defaults();
 
   final List<MaintenanceTask> _tasks = [
@@ -299,7 +323,12 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       onGenerateRoute: AppRoutes.onGenerateRoute,
-      home: LayoutBuilder(
+      home: _currentUser == null
+          ? AuthScreen(
+              authService: _authService,
+              onAuthenticated: (user) => setState(() => _currentUser = user),
+            )
+          : LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 840;
           final mainContent = IndexedStack(
@@ -367,7 +396,12 @@ class _MaintenanceSchedulerAppState extends State<MaintenanceSchedulerApp> {
                 Expanded(
                   child: Column(
                     children: [
-                      if (isWide) _TopNavBar(selectedIndex: _selectedIndex),
+                      if (isWide)
+                        _TopNavBar(
+                          selectedIndex: _selectedIndex,
+                          user: _currentUser!,
+                          onLogout: _logout,
+                        ),
                       Expanded(child: mainContent),
                       const _AppFooter(),
                     ],
@@ -660,8 +694,14 @@ class _CommunitySidebar extends StatelessWidget {
 
 class _TopNavBar extends StatelessWidget {
   final int selectedIndex;
+  final AppUser user;
+  final VoidCallback onLogout;
 
-  const _TopNavBar({required this.selectedIndex});
+  const _TopNavBar({
+    required this.selectedIndex,
+    required this.user,
+    required this.onLogout,
+  });
 
   final List<CommunityMember> _communityMembers = [
     const CommunityMember(
@@ -825,13 +865,16 @@ class _TopNavBar extends StatelessWidget {
           ),
           const Spacer(),
           Chip(
-            label: Text(AppConfig.environment.toUpperCase()),
+            label: Text(user.role.name.toUpperCase()),
             visualDensity: VisualDensity.compact,
           ),
-          const SizedBox(width: 12),
-          const CircleAvatar(
-            radius: 16,
-            child: Icon(Icons.person_outline, size: 18),
+          const SizedBox(width: 10),
+          Text(user.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: onLogout,
+            icon: const Icon(Icons.logout_outlined),
+            tooltip: 'Logout',
           ),
         ],
       ),

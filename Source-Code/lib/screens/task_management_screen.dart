@@ -5,6 +5,8 @@ import '../widgets/task_creation_dialog.dart';
 
 enum TaskSortBy { deadlineAsc, deadlineDesc, priorityHigh, titleAsc }
 
+enum DeadlineFilter { all, overdue, dueToday, dueThisWeek }
+
 class TaskManagementScreen extends StatefulWidget {
   final List<MaintenanceTask> tasks;
   final ValueChanged<MaintenanceTask> onAddTask;
@@ -27,20 +29,50 @@ class _TaskManagementScreenState extends State<TaskManagementScreen> {
   String _search = '';
   TaskStatus? _statusFilter;
   TaskPriority? _priorityFilter;
+  String? _categoryFilter;
+  String? _memberFilter;
+  DeadlineFilter _deadlineFilter = DeadlineFilter.all;
   TaskSortBy _sortBy = TaskSortBy.deadlineAsc;
 
   List<MaintenanceTask> get _processedTasks {
     final q = _search.trim().toLowerCase();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final weekEnd = today.add(const Duration(days: 7));
+
     final filtered = widget.tasks.where((t) {
       final matchesSearch = q.isEmpty ||
           t.title.toLowerCase().contains(q) ||
+          t.notes.toLowerCase().contains(q) ||
           t.location.toLowerCase().contains(q) ||
           t.assignedTo.toLowerCase().contains(q) ||
           t.category.toLowerCase().contains(q);
       final matchesStatus = _statusFilter == null || t.status == _statusFilter;
       final matchesPriority =
           _priorityFilter == null || t.priority == _priorityFilter;
-      return matchesSearch && matchesStatus && matchesPriority;
+      final matchesCategory =
+          _categoryFilter == null || t.category == _categoryFilter;
+      final matchesMember =
+          _memberFilter == null || t.assignedTo == _memberFilter;
+      final due = DateTime(
+        t.scheduledDate.year,
+        t.scheduledDate.month,
+        t.scheduledDate.day,
+      );
+      final matchesDeadline = switch (_deadlineFilter) {
+        DeadlineFilter.all => true,
+        DeadlineFilter.overdue =>
+          due.isBefore(today) && t.status != TaskStatus.completed,
+        DeadlineFilter.dueToday => due == today,
+        DeadlineFilter.dueThisWeek =>
+          !due.isBefore(today) && !due.isAfter(weekEnd),
+      };
+      return matchesSearch &&
+          matchesStatus &&
+          matchesPriority &&
+          matchesCategory &&
+          matchesMember &&
+          matchesDeadline;
     }).toList();
 
     filtered.sort((a, b) {
@@ -90,6 +122,8 @@ class _TaskManagementScreenState extends State<TaskManagementScreen> {
   @override
   Widget build(BuildContext context) {
     final tasks = _processedTasks;
+    final categories = widget.tasks.map((t) => t.category).toSet().toList();
+    final members = widget.tasks.map((t) => t.assignedTo).toSet().toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -157,6 +191,52 @@ class _TaskManagementScreenState extends State<TaskManagementScreen> {
                         )),
                   ],
                   onChanged: (v) => setState(() => _priorityFilter = v),
+                ),
+                DropdownButton<String?>(
+                  value: _categoryFilter,
+                  hint: const Text('Category: All'),
+                  items: [
+                    const DropdownMenuItem(
+                        value: null, child: Text('All Categories')),
+                    ...categories.map(
+                        (c) => DropdownMenuItem(value: c, child: Text(c))),
+                  ],
+                  onChanged: (v) => setState(() => _categoryFilter = v),
+                ),
+                DropdownButton<String?>(
+                  value: _memberFilter,
+                  hint: const Text('Member: All'),
+                  items: [
+                    const DropdownMenuItem(
+                        value: null, child: Text('All Members')),
+                    ...members.map(
+                        (m) => DropdownMenuItem(value: m, child: Text(m))),
+                  ],
+                  onChanged: (v) => setState(() => _memberFilter = v),
+                ),
+                DropdownButton<DeadlineFilter>(
+                  value: _deadlineFilter,
+                  items: const [
+                    DropdownMenuItem(
+                      value: DeadlineFilter.all,
+                      child: Text('Deadline: All'),
+                    ),
+                    DropdownMenuItem(
+                      value: DeadlineFilter.overdue,
+                      child: Text('Overdue'),
+                    ),
+                    DropdownMenuItem(
+                      value: DeadlineFilter.dueToday,
+                      child: Text('Due Today'),
+                    ),
+                    DropdownMenuItem(
+                      value: DeadlineFilter.dueThisWeek,
+                      child: Text('Due This Week'),
+                    ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _deadlineFilter = v);
+                  },
                 ),
                 DropdownButton<TaskSortBy>(
                   value: _sortBy,
